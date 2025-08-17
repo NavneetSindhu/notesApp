@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Person
@@ -19,14 +20,18 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
 import com.example.notes.navigation.NavGraph
 import com.example.notes.navigation.Screens
 import com.example.notes.ui.theme.NotesTheme
+import com.example.notes.viewmodel.NotesViewModel
+import kotlinx.coroutines.CoroutineScope
 
 // MainActivity
 class MainActivity : ComponentActivity() {
@@ -36,8 +41,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             NotesTheme {
-                val navController = rememberNavController();
-                NotesApp(navController)
+                val navController = rememberNavController()
+                val viewModel: NotesViewModel = viewModel()
+
+                NotesApp(navController, viewModel)
             }
         }
     }
@@ -47,18 +54,24 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NotesApp(navController: NavHostController) {
+fun NotesApp(navController: NavHostController,viewModel: NotesViewModel) {
     val bottomNavItems = listOf(Screens.Home, Screens.Notes, Screens.Profile)
-
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Notes App") },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.primary
+            Column {
+                CenterAlignedTopAppBar(
+                    title = { Text("Notes App") },
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.primary
+                    )
                 )
-            )
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = Color.Black
+                )
+            }
+
         },
         bottomBar = {
             val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -81,7 +94,7 @@ fun NotesApp(navController: NavHostController) {
             NotesAppFab(navController)
         }
     ) { innerPadding ->
-        NavGraph(navController = navController,Modifier.padding(innerPadding))
+        NavGraph(navController = navController,viewModel,Modifier.padding(innerPadding))
     }
 }
 
@@ -104,7 +117,7 @@ fun NotesAppFab(navController: NavController){
             ) {
                 FloatingActionButton(
                     onClick = {
-                        navController.navigate(Screens.Notes.route)
+                        navController.navigate(Screens.Home.route)
                         isExpanded = false
                     },
                     modifier = Modifier.size(48.dp)
@@ -113,12 +126,12 @@ fun NotesAppFab(navController: NavController){
                 }
                 FloatingActionButton(
                     onClick = {
-                        navController.navigate(Screens.Profile.route)
+                        navController.navigate(Screens.Notes.route)
                         isExpanded = false
                     },
                     modifier = Modifier.size(48.dp)
                 ) {
-                    Icon(Icons.Filled.Person, contentDescription = "profile_page")
+                    Icon(Icons.Filled.CheckCircle, contentDescription = "profile_page")
                 }
             }
         }
@@ -134,10 +147,3 @@ fun NotesAppFab(navController: NavController){
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun PreviewNotesApp() {
-    NotesTheme {
-        NotesApp(navController = rememberNavController())
-    }
-}
